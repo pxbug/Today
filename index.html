@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-touch-fullscreen" content="yes">
+    <meta name="browsermode" content="application">
+    <meta name="x5-fullscreen" content="true">
+    <meta name="x5-page-mode" content="app">
+    
+    <title>CloudStore</title>
+    <meta name="description" content="CloudStore是您的iOS工具管理专家，提供iTroll网络验证、动态库注入、插件生成等多种功能，让您的iOS开发更加便捷。">
+    <meta name="keywords" content="CloudStore,iOS工具,iTroll,网络验证,动态库注入,插件生成,iOS开发">
+    <meta name="author" content="CloudStore Team">
+    
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.itroll.vip/">
+    <meta property="og:title" content="CloudStore - iOS工具管理专家">
+    <meta property="og:description" content="CloudStore是您的iOS工具管理专家，提供iTroll网络验证、动态库注入、插件生成等多种功能。">
+    <meta property="og:image" content="icons/icon-1024.png">
+
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://www.itroll.vip/">
+    <meta property="twitter:title" content="CloudStore - iOS工具管理专家">
+    <meta property="twitter:description" content="CloudStore是您的iOS工具管理专家，提供iTroll网络验证、动态库注入、插件生成等多种功能。">
+    <meta property="twitter:image" content="icons/icon-1024.png">
+
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-29@2x.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="icons/icon-20@2x.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-60@3x.png">
+    <link rel="manifest" href="site.webmanifest">
+    <meta name="theme-color" content="#007AFF">
+
+    <meta name="apple-mobile-web-app-title" content="CloudStore">
+    
+    <link rel="apple-touch-icon" sizes="40x40" href="icons/icon-20@2x.png">
+    <link rel="apple-touch-icon" sizes="60x60" href="icons/icon-20@3x.png">
+    <link rel="apple-touch-icon" sizes="58x58" href="icons/icon-29@2x.png">
+    <link rel="apple-touch-icon" sizes="87x87" href="icons/icon-29@3x.png">
+    <link rel="apple-touch-icon" sizes="80x80" href="icons/icon-40@2x.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="icons/icon-40@3x.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="icons/icon-60@2x.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-60@3x.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-76@2x.png">
+    <link rel="apple-touch-icon" sizes="167x167" href="icons/icon-83.5@2x.png">
+    <link rel="apple-touch-icon" sizes="1024x1024" href="icons/icon-1024.png">
+
+    <meta name="msapplication-TileColor" content="#007AFF">
+    <meta name="msapplication-TileImage" content="icons/icon-60@3x.png">
+    <meta name="msapplication-config" content="browserconfig.xml">
+
+    <meta name="format-detection" content="telephone=no">
+    <link rel="canonical" href="https://www.itroll.vip/">
+    
+    <link rel="stylesheet" href="css/loading.css">
+    <link rel="stylesheet" href="css/plugin-loading.css">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        html {
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            margin: 0;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+        }
+
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container {
+            padding-top: env(safe-area-inset-top);
+            width: 100%;
+        }
+
+        @supports (-webkit-touch-callout: none) {
+            body {
+                height: -webkit-fill-available;
+            }
+        }
+
+        .modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            padding: 20px;
+            border-radius: 14px;
+            width: 300px;
+            z-index: 1001;
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1c1c1e;
+            margin: 0;
+        }
+
+        .download-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .download-option {
+            background-color: #f5f5f5;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .download-option:hover {
+            background-color: #e5e5ea;
+        }
+
+        .download-option .icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .download-option .text {
+            flex: 1;
+            text-align: left;
+        }
+
+        .download-option .title {
+            font-weight: 500;
+            color: #1c1c1e;
+            margin-bottom: 2px;
+        }
+
+        .download-option .description {
+            font-size: 12px;
+            color: #86868b;
+        }
+
+        .modal-close {
+            margin-top: 15px;
+            padding: 12px;
+            width: 100%;
+            border: none;
+            border-radius: 10px;
+            background-color: #007AFF;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .modal-close:hover {
+            background-color: #0066CC;
+        }
+
+        .footer {
+            padding: 20px;
+            text-align: center;
+            background: transparent;
+            margin-top: 40px;
+        }
+
+        .footer-logo img {
+            width: 40px;
+            height: 40px;
+            margin-bottom: 10px;
+        }
+
+        .footer-text {
+            font-size: 14px;
+            color: #1c1c1e;
+            margin-bottom: 5px;
+        }
+
+        .footer-copyright {
+            font-size: 12px;
+            color: #86868b;
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-container" id="loadingContainer">
+        <svg class="loading-svg" viewBox="0 0 100 100">
+            <circle class="loading-circle" cx="50" cy="50" r="45"/>
+            <path class="loading-logo" d="M50 25c-13.807 0-25 11.193-25 25s11.193 25 25 25 25-11.193 25-25-11.193-25-25-25zm0 45c-11.046 0-20-8.954-20-20s8.954-20 20-20 20 8.954 20 20-8.954 20-20 20zm0-30c-5.523 0-10 4.477-10 10s4.477 10 10 10 10-4.477 10-10-4.477-10-10-10z"/>
+        </svg>
+        <div class="loading-text">正在加载...</div>
+    </div>
+
+    <div class="container">
+        <main>
+            <h1>Today</h1>
+            
+            <div class="banner">
+                <img src="images/banner.png" alt="Banner" class="banner-img">
+                <div class="banner-content">
+                    <span class="banner-tag">精选</span>
+                    <h2 class="banner-title">云智工具箱</h2>
+                </div>
+            </div>
+
+            <div class="apps-container">
+                <div class="apps-header">
+                <div class="app-list">
+                    <div class="app-item" data-app-id="itroll">
+                        <img src="images/网络验证.png" alt="网络验证" class="app-icon">
+                        <div class="app-info">
+                            <h3>iTroll网络验证</h3>
+                            <p class="desc">网络验证后台管理</p>
+                        </div>
+                        <button class="get-btn" 
+                            data-node1="https://pan.itroll.vip/d/iOS网络验证/iTrollAuth/iTroll网络验证_1.0.ipa?sign=7WN7VJmvMSeGGiJvL5hwDpEFH2xNlPogeizxO3zaKSg=:0"
+                            data-node2="https://156.225.27.154/d/iOS网络验证/iTrollAuth/iTroll网络验证_1.0.ipa?sign=7WN7VJmvMSeGGiJvL5hwDpEFH2xNlPogeizxO3zaKSg=:0"
+                            data-troll1="apple-magnifier://install?url=https%3A%2F%2Fpan.itroll.vip%2Fd%2FiOS%25E7%25BD%2591%25E7%25BB%259C%25E9%25AA%258C%25E8%25AF%2581%2FiTrollAuth%2FiTroll%25E7%25BD%2591%25E7%25BB%259C%25E9%25AA%258C%25E8%25AF%2581_1.0.ipa%3Fsign%3D7WN7VJmvMSeGGiJvL5hwDpEFH2xNlPogeizxO3zaKSg%3D%3A0"
+                            data-troll2="apple-magnifier://install?url=https%3A%2F%2F156.225.27.154%2Fd%2FiOS%25E7%25BD%2591%25E7%25BB%259C%25E9%25AA%258C%25E8%25AF%2581%2FiTrollAuth%2FiTroll%25E7%25BD%2591%25E7%25BB%259C%25E9%25AA%258C%25E8%25AF%2581_1.0.ipa%3Fsign%3D7WN7VJmvMSeGGiJvL5hwDpEFH2xNlPogeizxO3zaKSg%3D%3A0">
+                            <span class="btn-text">获取</span>
+                            <div class="download-progress">
+                                <div class="progress-bar"></div>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div class="app-item" data-app-id="dylib">
+                        <img src="images/动态库.png" alt="动态库" class="app-icon">
+                        <div class="app-info">
+                            <h3>动态库注入</h3>
+                            <p class="desc">ipa注入动态库，隐藏注入</p>
+                        </div>
+                        <button class="get-btn"
+                            data-node1="https://pan.itroll.vip/d/Dylib注入工具/动态库注入_1.6.ipa?sign=An2lSD1ERqF_8bwhjmssFCb767N8Bp8LGKnjIx0ynis=:0"
+                            data-node2="https://156.225.27.154/d/Dylib注入工具/动态库注入_1.6.ipa?sign=An2lSD1ERqF_8bwhjmssFCb767N8Bp8LGKnjIx0ynis=:0"
+                            data-troll1="apple-magnifier://install?url=https%3A%2F%2Fpan.itroll.vip%2Fd%2FDylib%25E6%25B3%25A8%25E5%2585%25A5%25E5%25B7%25A5%25E5%2585%25B7%2F%25E5%258A%25A8%25E6%2580%2581%25E5%25BA%2593%25E6%25B3%25A8%25E5%2585%25A5_1.6.ipa%3Fsign%3DAn2lSD1ERqF_8bwhjmssFCb767N8Bp8LGKnjIx0ynis%3D%3A0"
+                            data-troll2="apple-magnifier://install?url=https%3A%2F%2F156.225.27.154%2Fd%2FDylib%25E6%25B3%25A8%25E5%2585%25A5%25E5%25B7%25A5%25E5%2585%25B7%2F%25E5%258A%25A8%25E6%2580%2581%25E5%25BA%2593%25E6%25B3%25A8%25E5%2585%25A5_1.6.ipa%3Fsign%3DAn2lSD1ERqF_8bwhjmssFCb767N8Bp8LGKnjIx0ynis%3D%3A0">
+                            <span class="btn-text">获取</span>
+                            <div class="download-progress">
+                                <div class="progress-bar"></div>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div class="app-item" data-app-id="plugin">
+                        <img src="images/插件生成.png" alt="插件生成" class="app-icon">
+                        <div class="app-info">
+                            <h3>插件生成</h3>
+                            <p class="desc">无需电脑，一键生成插件</p>
+                        </div>
+                        <button class="get-btn"
+                            data-node1="https://pan.itroll.vip/d/dylib插件生成/插件生成工具_2.0.ipa?sign=0BYg21ndEbCOEaNa2I-0YewprBP7kpKJCr5-ds9JY48=:0"
+                            data-node2="https://156.225.27.154/d/dylib插件生成/插件生成工具_2.0.ipa?sign=0BYg21ndEbCOEaNa2I-0YewprBP7kpKJCr5-ds9JY48=:0"
+                            data-troll1="apple-magnifier://install?url=https%3A%2F%2Fpan.itroll.vip%2Fd%2Fdylib%25E6%258F%2592%25E4%25BB%25B6%25E7%2594%259F%25E6%2588%2590%2F%25E6%258F%2592%25E4%25BB%25B6%25E7%2594%259F%25E6%2588%2590%25E5%25B7%25A5%25E5%2585%25B7_2.0.ipa%3Fsign%3D0BYg21ndEbCOEaNa2I-0YewprBP7kpKJCr5-ds9JY48%3D%3A0"
+                            data-troll2="apple-magnifier://install?url=https%3A%2F%2F156.225.27.154%2Fd%2Fdylib%25E6%258F%2592%25E4%25BB%25B6%25E7%2594%259F%25E6%2588%2590%2F%25E6%258F%2592%25E4%25BB%25B6%25E7%2594%259F%25E6%2588%2590%25E5%25B7%25A5%25E5%2585%25B7_2.0.ipa%3Fsign%3D0BYg21ndEbCOEaNa2I-0YewprBP7kpKJCr5-ds9JY48%3D%3A0">
+                            <span class="btn-text">获取</span>
+                            <div class="download-progress">
+                                <div class="progress-bar"></div>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div class="app-item" data-app-id="store">
+                        <img src="images/AppStore.png" alt="AppStore" class="app-icon">
+                        <div class="app-info">
+                            <h3>云智Store</h3>
+                            <p class="desc">云智的软件商店</p>
+                        </div>
+                        <button class="get-btn"
+                            data-node1="/"
+                            data-node2="/"
+                            data-troll1="apple-magnifier://install?url=/"
+                            data-troll2="apple-magnifier://install?url=/">
+                            <span class="btn-text">获取</span>
+                            <div class="download-progress">
+                                <div class="progress-bar"></div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <div class="share-section">
+            <button class="share-button" id="shareButton">
+                <svg class="share-icon" viewBox="0 0 24 24" width="24" height="24">
+                    <path fill="currentColor" d="M16 5l-1.42 1.42-1.59-1.59V16h-1.98V4.83L9.42 6.42 8 5l4-4 4 4zm4 5v11c0 1.1-.9 2-2 2H6c-1.11 0-2-.9-2-2V10c0-1.11.89-2 2-2h3v2H6v11h12V10h-3V8h3c1.1 0 2 .89 2 2z"/>
+                </svg>
+                <span class="share-text">分享</span>
+            </button>
+        </div>
+
+        <footer class="footer">
+            <div class="footer-logo">
+                <img src="images/AppStore.png" alt="CloudStore">
+            </div>
+            <div class="footer-text">
+                CloudStore - 您的iOS工具管理专家
+            </div>
+            <div class="footer-copyright">
+                © 2025 CloudStore. All rights reserved.
+            </div>
+        </footer>
+
+        <div class="modal-overlay" id="downloadModal">
+            <div class="modal">
+                <div class="modal-header">
+                    <h3>选择安装方式</h3>
+                </div>
+                <div class="download-options">
+                    <button class="download-option" id="downloadIPA">
+                        <div class="icon">
+                            <svg viewBox="0 0 24 24" width="24" height="24">
+                                <path fill="#007AFF" d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
+                            </svg>
+                        </div>
+                        <div class="text">
+                            <div class="title">下载 IPA</div>
+                            <div class="description">直接下载IPA文件到本地</div>
+                        </div>
+                    </button>
+                    <button class="download-option" id="installTrollStore">
+                        <div class="icon">
+                            <svg viewBox="0 0 24 24" width="24" height="24">
+                                <path fill="#34C759" d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/>
+                            </svg>
+                        </div>
+                        <div class="text">
+                            <div class="title">TrollStore 安装</div>
+                            <div class="description">使用TrollStore直接安装</div>
+                        </div>
+                    </button>
+                </div>
+                <button class="modal-close" id="closeModal">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <button class="tutorial-btn" id="tutorialBtn">
+        <svg viewBox="0 0 24 24" width="24" height="24">
+            <path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/>
+        </svg>
+    </button>
+
+    <div class="tutorial-modal" id="tutorialModal">
+        <div class="tutorial-header">
+            <div class="tutorial-title">使用教程</div>
+            <button class="tutorial-close" id="tutorialClose">
+                <svg viewBox="0 0 24 24" width="24" height="24">
+                    <path fill="currentColor" d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                </svg>
+            </button>
+        </div>
+        <div class="tutorial-content">
+            <div class="tutorial-step">
+                <div class="tutorial-step-number">1</div>
+                <div class="tutorial-step-title">下载前3个APP</div>
+                <div class="tutorial-step-desc">iTroll网络验证，动态库注入，插件生成</div>
+            </div>
+            <div class="tutorial-step">
+                <div class="tutorial-step-number">2</div>
+                <div class="tutorial-step-title">生成插件</div>
+                <div class="tutorial-step-desc">打开插件生成工具，填写客服发给你的APPID和域名，点击生成</div>
+            </div>
+            <div class="tutorial-step">
+                <div class="tutorial-step-number">3</div>
+                <div class="tutorial-step-title">插件注入</div>
+                <div class="tutorial-step-desc">打开动态库注入工具，首先选择要注入的IPA文件然后选择刚刚生成的插件，点击开始注入，导出注入后的IPA文件</div>
+            </div>
+            <div class="tutorial-step">
+                <div class="tutorial-step-number">4</div>
+                <div class="tutorial-step-title">安装注入后的IPA</div>
+                <div class="tutorial-step-desc">打开iTroll网络验证登录后台，即可进行开卡，删除卡密等功能</div>
+            </div>
+        </div>
+    </div>
+
+    <script>    
+        function isMobile() {
+            return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        }
+
+        const loadingContainer = document.getElementById('loadingContainer');
+        const loadingText = loadingContainer.querySelector('.loading-text');
+        
+        function showLoading(text = '正在加载...') {
+            loadingText.textContent = text;
+            loadingContainer.classList.add('show');
+        }
+        
+        function hideLoading() {
+            loadingContainer.classList.remove('show');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            showLoading();
+            setTimeout(() => {
+                hideLoading();
+            }, 1500);
+        });
+
+        let currentButton = null;
+        let lastScrollTop = 0;
+
+        window.addEventListener('scroll', () => {
+            const currentScrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            const bottomNav = document.querySelector('.bottom-nav');
+            
+            if (currentScrollTop > lastScrollTop && currentScrollTop > 100) {
+                bottomNav.classList.add('hide');
+            } else {
+                bottomNav.classList.remove('hide');
+            }
+            
+            lastScrollTop = currentScrollTop;
+        });
+
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'none';
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.app-item, .tutorial-step').forEach(el => {
+            observer.observe(el);
+        });
+
+        document.querySelectorAll('.get-btn').forEach(button => {
+            button.addEventListener('click', function(e) {
+                const ripple = document.createElement('div');
+                ripple.className = 'ripple';
+                const rect = this.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+                const x = e.clientX - rect.left - size / 2;
+                const y = e.clientY - rect.top - size / 2;
+                
+                ripple.style.width = ripple.style.height = `${size}px`;
+                ripple.style.left = `${x}px`;
+                ripple.style.top = `${y}px`;
+                
+                this.appendChild(ripple);
+                
+                setTimeout(() => ripple.remove(), 600);
+
+                currentButton = this;
+                const modal = document.getElementById('downloadModal');
+                modal.style.display = 'block';
+                requestAnimationFrame(() => {
+                    modal.classList.add('show');
+                    modal.querySelector('.modal').classList.add('show');
+                });
+            });
+        });
+
+        const tutorialBtn = document.getElementById('tutorialBtn');
+        let lastScrollPosition = window.pageYOffset;
+        
+        window.addEventListener('scroll', () => {
+            const currentScroll = window.pageYOffset;
+            if (currentScroll > lastScrollPosition && currentScroll > 200) {
+                tutorialBtn.style.transform = 'translateY(100px)';
+            } else {
+                tutorialBtn.style.transform = 'translateY(0)';
+            }
+            lastScrollPosition = currentScroll;
+        });
+
+        const shareButton = document.getElementById('shareButton');
+        shareButton.addEventListener('click', async (e) => {
+            const ripple = document.createElement('div');
+            ripple.className = 'ripple';
+            const rect = shareButton.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            const x = e.clientX - rect.left - size / 2;
+            const y = e.clientY - rect.top - size / 2;
+            
+            ripple.style.width = ripple.style.height = `${size}px`;
+            ripple.style.left = `${x}px`;
+            ripple.style.top = `${y}px`;
+            
+            shareButton.appendChild(ripple);
+            
+            setTimeout(() => ripple.remove(), 600);
+
+            try {
+                if (navigator.share) {
+                    await navigator.share({
+                        title: 'CloudStore',
+                        text: '发现一个很棒的工具箱应用',
+                        url: window.location.href
+                    });
+                } else {
+                    await navigator.clipboard.writeText(window.location.href);
+                    
+                    const toast = document.createElement('div');
+                    toast.className = 'toast';
+                    toast.textContent = '链接已复制到剪贴板';
+                    document.body.appendChild(toast);
+                    
+                    setTimeout(() => {
+                        toast.classList.add('show');
+                        setTimeout(() => {
+                            toast.classList.remove('show');
+                            setTimeout(() => toast.remove(), 300);
+                        }, 2000);
+                    }, 100);
+                }
+            } catch (error) {
+                console.error('分享失败:', error);
+            }
+        });
+
+        document.getElementById('closeModal').addEventListener('click', function() {
+            const modal = document.getElementById('downloadModal');
+            const modalContent = modal.querySelector('.modal');
+            
+            modalContent.classList.remove('show');
+            modal.classList.remove('show');
+            
+            setTimeout(() => {
+                modal.style.display = 'none';
+            }, 300);
+        });
+
+        document.getElementById('downloadModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                const modalContent = this.querySelector('.modal');
+                modalContent.classList.remove('show');
+                this.classList.remove('show');
+                
+                setTimeout(() => {
+                    this.style.display = 'none';
+                }, 300);
+            }
+        });
+
+        document.getElementById('downloadIPA').addEventListener('click', async function() {
+            if (currentButton) {
+                showLoading('准备下载...');
+                const modal = document.getElementById('downloadModal');
+                const btnText = currentButton.querySelector('.btn-text');
+                
+                btnText.innerHTML = '<span class="loading-spinner"></span>准备下载...';
+                
+                modal.classList.remove('show');
+                setTimeout(() => {
+                    modal.style.display = 'none';
+                }, 300);
+
+                const node1 = currentButton.dataset.node1;
+                const node2 = currentButton.dataset.node2;
+                
+                try {
+                    await tryDownload(node1).catch(async () => {
+                        console.log('First node failed, trying second node...');
+                        btnText.innerHTML = '<span class="loading-spinner"></span>切换节点...';
+                        await tryDownload(node2);
+                    });
+
+                    btnText.textContent = '已完成';
+                    currentButton.classList.add('downloaded');
+                    
+                    setTimeout(() => {
+                        currentButton.classList.remove('downloaded');
+                        btnText.textContent = '获取';
+                    }, 3000);
+
+                } catch (error) {
+                    console.error('Both nodes failed:', error);
+                    btnText.textContent = '重试';
+                    currentButton.classList.add('error');
+                }
+                hideLoading();
+            }
+        });
+
+        document.getElementById('installTrollStore').addEventListener('click', async function() {
+            if (currentButton) {
+                showLoading('准备安装...');
+                const modal = document.getElementById('downloadModal');
+                const btnText = currentButton.querySelector('.btn-text');
+                
+                btnText.innerHTML = '<span class="loading-spinner"></span>准备安装...';
+                
+                modal.classList.remove('show');
+                setTimeout(() => {
+                    modal.style.display = 'none';
+                }, 300);
+
+                const troll1 = currentButton.dataset.troll1;
+                const troll2 = currentButton.dataset.troll2;
+                
+                try {
+                    await tryTrollStoreInstall(troll1).catch(async () => {
+                        console.log('First TrollStore node failed, trying second node...');
+                        btnText.innerHTML = '<span class="loading-spinner"></span>切换节点...';
+                        await tryTrollStoreInstall(troll2);
+                    });
+
+                    btnText.textContent = '正在安装';
+                    currentButton.classList.add('downloaded');
+                    
+                    setTimeout(() => {
+                        currentButton.classList.remove('downloaded');
+                        btnText.textContent = '获取';
+                    }, 3000);
+
+                } catch (error) {
+                    console.error('Both TrollStore nodes failed:', error);
+                    btnText.textContent = '重试';
+                    currentButton.classList.add('error');
+                }
+                hideLoading();
+            }
+        });
+
+        function tryDownload(url) {
+            return new Promise((resolve, reject) => {
+                try {
+                    const iframe = document.createElement('iframe');
+                    iframe.style.display = 'none';
+                    document.body.appendChild(iframe);
+                    
+                    const timeout = setTimeout(() => {
+                        document.body.removeChild(iframe);
+                        reject(new Error('Download timeout'));
+                    }, 5000);
+
+                    iframe.onload = () => {
+                        clearTimeout(timeout);
+                        document.body.removeChild(iframe);
+                        resolve();
+                    };
+
+                    iframe.src = url;
+                } catch (error) {
+                    reject(error);
+                }
+            });
+        }
+
+        function tryTrollStoreInstall(url) {
+            return new Promise((resolve, reject) => {
+                try {
+                    const timeout = setTimeout(() => {
+                        reject(new Error('TrollStore installation timeout'));
+                    }, 3000);
+
+                    window.location.href = url;
+
+                    setTimeout(() => {
+                        clearTimeout(timeout);
+                        resolve();
+                    }, 1000);
+                } catch (error) {
+                    reject(error);
+                }
+            });
+        }
+
+        document.getElementById('tutorialBtn').addEventListener('click', () => {
+            const modal = document.getElementById('tutorialModal');
+            const overlay = document.getElementById('downloadModal');
+            overlay.style.display = 'block';
+            setTimeout(() => {
+                overlay.classList.add('show');
+                modal.classList.add('show');
+            }, 10);
+        });
+
+        document.getElementById('tutorialClose').addEventListener('click', () => {
+            const modal = document.getElementById('tutorialModal');
+            const overlay = document.getElementById('downloadModal');
+            modal.classList.remove('show');
+            overlay.classList.remove('show');
+            setTimeout(() => {
+                overlay.style.display = 'none';
+            }, 300);
+        });
+
+        document.getElementById('downloadModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                const modal = document.getElementById('tutorialModal');
+                if (modal.classList.contains('show')) {
+                    modal.classList.remove('show');
+                    this.classList.remove('show');
+                    setTimeout(() => {
+                        this.style.display = 'none';
+                    }, 300);
+                }
+            }
+        });
+    </script>
+    <style>
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.7);
+            transform: scale(0);
+            animation: ripple 0.6s linear;
+            pointer-events: none;
+        }
+
+        @keyframes ripple {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 24px;
+            font-size: 14px;
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 9999;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+    </style>
+</body>
+</html> 
